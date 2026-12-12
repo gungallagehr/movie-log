@@ -47,6 +47,12 @@ function getToday() {
   return new Date(now.getTime() - offset).toISOString().slice(0, 10)
 }
 
+function formatKoreanDate(date: string) {
+  if (!date) return ''
+  const [year, month, day] = date.split('-')
+  return `${year}년 ${Number(month)}월 ${Number(day)}일 감상`
+}
+
 function loadRecords(): MovieRecord[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
@@ -170,10 +176,14 @@ function App() {
   const [detailStatus, setDetailStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [detailSearchResults, setDetailSearchResults] = useState<TmdbMovie[]>([])
   const [detailSearchStatus, setDetailSearchStatus] = useState<'idle' | 'loading' | 'empty' | 'error'>('idle')
+  const [castExpanded, setCastExpanded] = useState(false)
+  const [overviewExpanded, setOverviewExpanded] = useState(false)
+  const [overviewNeedsToggle, setOverviewNeedsToggle] = useState(false)
 
   const modalRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLInputElement>(null)
   const detailRef = useRef<HTMLDivElement>(null)
+  const overviewRef = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records))
@@ -426,11 +436,27 @@ function App() {
     }
   }
 
+  useEffect(() => {
+    if (!detailOpen || !detailData?.overview) {
+      setOverviewNeedsToggle(false)
+      return
+    }
+    const frame = window.requestAnimationFrame(() => {
+      const element = overviewRef.current
+      if (!element) return
+      const lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight) || 20
+      setOverviewNeedsToggle(element.scrollHeight > lineHeight * 3)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [detailOpen, detailData, overviewExpanded])
+
   const openDetail = (record: MovieRecord) => {
     setDetailRecord(record)
     setDetailData(null)
     setDetailSearchResults([])
     setDetailSearchStatus('idle')
+    setCastExpanded(false)
+    setOverviewExpanded(false)
     setDetailOpen(true)
     if (record.tmdbId) void fetchMovieDetails(record.tmdbId)
   }
@@ -960,19 +986,50 @@ function App() {
                         <span>{detailData.genres.map((genre) => genre.name).join(', ')}</span>
                       )}
                     </div>
-                    {detailData.credits && (
-                      <>
-                        <p className="detail-credit">
-                          <strong>감독</strong>
-                          {detailData.credits.crew
-                            .filter((person) => person.job === 'Director')
-                            .map((person) => person.name)
-                            .join(', ') || '정보 없음'}
-                        </p>
-                        {detailData.credits.cast.length > 0 && (
-                          <div className="detail-cast">
-                            <strong>주요 출연진</strong>
-                            <div>
+                    <section className="detail-my-record" aria-label="내 기록">
+                      <p className="detail-my-label">MY RECORD</p>
+                      <p className="detail-watched">{formatKoreanDate(detailRecord.watchedAt)}</p>
+                      <div className="detail-rating-row">
+                        <Stars value={detailRecord.rating} label={`${detailRecord.rating}점`} />
+                        <strong>{detailRecord.rating.toFixed(1).replace('.0', '')} / 5</strong>
+                      </div>
+                      <blockquote className="detail-review">
+                        {detailRecord.review ? `“${detailRecord.review}”` : '한줄평 없음'}
+                      </blockquote>
+                    </section>
+                  </div>
+                </div>
+              ) : null}
+
+              {detailData && (
+                <div className="detail-secondary">
+                  {detailData.credits && (
+                    <>
+                      <p className="detail-credit">
+                        <strong>감독</strong>
+                        {detailData.credits.crew
+                          .filter((person) => person.job === 'Director')
+                          .map((person) => person.name)
+                          .join(', ') || '정보 없음'}
+                      </p>
+                      {detailData.credits.cast.length > 0 && (
+                        <div className="detail-cast">
+                          <div className="detail-cast-summary">
+                            {detailData.credits.cast.slice(0, 4).map((person) => (
+                              <span className="cast-chip" key={person.id}>{person.name}</span>
+                            ))}
+                          </div>
+                          {detailData.credits.cast.length > 4 && (
+                            <button
+                              type="button"
+                              className="detail-expand-button"
+                              onClick={() => setCastExpanded((expanded) => !expanded)}
+                            >
+                              {castExpanded ? '출연진 접기' : '출연진 전체 보기'}
+                            </button>
+                          )}
+                          {castExpanded && (
+                            <div className="detail-cast-expanded">
                               {detailData.credits.cast.slice(0, 8).map((person) => (
                                 <span key={person.id}>
                                   {person.name}
@@ -980,36 +1037,36 @@ function App() {
                                 </span>
                               ))}
                             </div>
-                          </div>
-                        )}
-                      </>
-                    )}
-                    {detailData.overview && <p className="detail-overview">{detailData.overview}</p>}
-                  </div>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                  {detailData.overview && (
+                    <div className="detail-overview-block">
+                      <p
+                        ref={overviewRef}
+                        className={overviewExpanded ? 'detail-overview expanded' : 'detail-overview'}
+                      >
+                        {detailData.overview}
+                      </p>
+                      {overviewNeedsToggle && (
+                        <button
+                          type="button"
+                          className="detail-expand-button overview-toggle"
+                          onClick={() => setOverviewExpanded((expanded) => !expanded)}
+                        >
+                          {overviewExpanded ? '접기' : '개요 더 보기'}
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
-              ) : null}
+              )}
 
               {detailRecord.tmdbId && detailStatus === 'ready' && (
                 <p className="tmdb-credit">Data provided by TMDB</p>
               )}
-            </section>
-
-            <section className="detail-my-record" aria-label="내 기록">
-              <p className="detail-my-label">내 기록</p>
-              <div className="detail-my-grid">
-                <div>
-                  <span>감상일</span>
-                  <strong>{detailRecord.watchedAt}</strong>
-                </div>
-                <div>
-                  <span>내 별점</span>
-                  <strong>{detailRecord.rating.toFixed(1).replace('.0', '')} / 5</strong>
-                </div>
-                <div className="detail-review">
-                  <span>내 한줄평</span>
-                  <strong>{detailRecord.review || '한줄평 없음'}</strong>
-                </div>
-              </div>
             </section>
 
             <div className="detail-actions">
