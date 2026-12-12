@@ -92,7 +92,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  align-items: end;
+  align-items: stretch;
+  grid-auto-rows: 132px;
 }
 
 .top-slot {
@@ -106,6 +107,8 @@
   background: #18191d;
   padding: 12px;
   cursor: pointer;
+  height: 132px;
+  box-sizing: border-box;
 }
 
 .top-slot-first {
@@ -128,7 +131,7 @@
 
 .top-rank {
   flex: 0 0 auto;
-  width: 28px;
+  width: 24px;
   color: #f5c542;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 34px;
@@ -140,8 +143,8 @@
 
 .top-slot img,
 .top-poster-placeholder {
-  width: 74px;
-  flex: 0 0 74px;
+  width: 72px;
+  flex: 0 0 72px;
   aspect-ratio: 2 / 3;
   height: auto;
   border-radius: 4px;
@@ -149,11 +152,6 @@
   box-sizing: border-box;
 }
 
-.top-slot-first img,
-.top-slot-first .top-poster-placeholder {
-  width: 86px;
-  flex-basis: 86px;
-}
 
 .top-poster-placeholder {
   display: grid;
@@ -169,14 +167,15 @@
 
 .top-slot-info h3 {
   margin: 0;
+  height: 21px;
+  line-height: 21px;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 15px;
   font-weight: 500;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  white-space: nowrap;
   overflow-wrap: anywhere;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .top-slot-info .stars {
@@ -767,6 +766,7 @@
   background: #18191d;
   overflow: hidden;
   cursor: pointer;
+  min-height: 118px;
 }
 
 .card-accent {
@@ -802,6 +802,7 @@
   align-items: center;
   gap: 14px;
   height: 24px;
+  min-height: 24px;
   color: #85868d;
   font-size: 11px;
   letter-spacing: 0.04em;
@@ -847,10 +848,17 @@
 .card-title-row h3 {
   min-width: 0;
   flex: 1;
+  height: 25px;
+  line-height: 25px;
+  margin: 5px 0 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .top-badge {
   flex: 0 0 auto;
+  margin-left: auto;
   border: 1px solid #a98b50;
   border-radius: 999px;
   background: rgba(169, 139, 80, 0.12);
@@ -858,6 +866,7 @@
   padding: 3px 7px;
   font-size: 10px;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .card-review {
@@ -867,9 +876,10 @@
   line-height: 1.5;
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   overflow: hidden;
   overflow-wrap: anywhere;
+  min-height: 39px;
 }
 
 .card-actions {
@@ -1750,6 +1760,19 @@
     flex-direction: row;
     justify-content: flex-end;
     padding: 8px 10px;
+  }
+
+  .top-badge {
+    font-size: 0;
+    width: 28px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+  }
+
+  .top-badge::after {
+    content: attr(data-mobile-label);
+    font-size: 10px;
   }
 
   .card-poster {

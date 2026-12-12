@@ -752,7 +752,7 @@ function App() {
                     <div className="top-poster-placeholder" aria-label="포스터 없음">🎬</div>
                   )}
                   <div className="top-slot-info">
-                    <h3>{record.title}</h3>
+                    <h3 title={record.title}>{record.title}</h3>
                     <Stars value={record.rating} label={`${record.rating}점`} />
                   </div>
                 </article>
@@ -847,12 +847,17 @@ function App() {
                           <span>{record.watchedAt}</span>
                           {record.releaseYear && <span className="release-year">{record.releaseYear} 개봉</span>}
                           <Stars value={record.rating} label={`${record.rating}점`} />
+                          {record.topRank && (
+                            <span
+                              className="top-badge"
+                              data-mobile-label={`🏆${record.topRank}`}
+                            >
+                              🏆 {record.topRank}위
+                            </span>
+                          )}
                         </div>
                         <div className="card-title-row">
-                          <h3>{record.title}</h3>
-                          {record.topRank && (
-                            <span className="top-badge">♛ {record.topRank}위</span>
-                          )}
+                          <h3 title={record.title}>{record.title}</h3>
                         </div>
                         {record.review && <p className="card-review">“{record.review}”</p>}
                       </div>
