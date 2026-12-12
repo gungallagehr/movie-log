@@ -98,14 +98,13 @@
 .top-slot {
   position: relative;
   min-width: 0;
-  display: grid;
-  grid-template-columns: 38px minmax(0, 1fr);
+  display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   border: 1px solid #34363d;
   border-radius: 7px;
   background: #18191d;
-  padding: 10px;
+  padding: 12px;
   cursor: pointer;
 }
 
@@ -119,7 +118,6 @@
   border-style: dashed;
   color: #85868d;
   cursor: default;
-  align-items: center;
 }
 
 .top-slot-empty p {
@@ -129,28 +127,32 @@
 }
 
 .top-rank {
+  flex: 0 0 auto;
+  width: 28px;
   color: #f5c542;
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: 42px;
+  font-size: 34px;
+  font-weight: 700;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
   text-align: center;
-}
-
-.top-slot-first .top-rank {
-  font-size: 54px;
 }
 
 .top-slot img,
 .top-poster-placeholder {
   width: 74px;
+  flex: 0 0 74px;
   aspect-ratio: 2 / 3;
   height: auto;
   border-radius: 4px;
   object-fit: cover;
-  grid-column: 2;
-  grid-row: 1 / 4;
-  justify-self: end;
   box-sizing: border-box;
+}
+
+.top-slot-first img,
+.top-slot-first .top-poster-placeholder {
+  width: 86px;
+  flex-basis: 86px;
 }
 
 .top-poster-placeholder {
@@ -160,18 +162,26 @@
   color: #777982;
 }
 
-.top-slot h3 {
-  grid-column: 2;
+.top-slot-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.top-slot-info h3 {
   margin: 0;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 15px;
   font-weight: 500;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow-wrap: anywhere;
+  overflow: hidden;
 }
 
-.top-slot .stars {
-  grid-column: 2;
+.top-slot-info .stars {
   height: 24px;
+  margin-top: 5px;
 }
 
 .entry-panel {
@@ -1583,6 +1593,23 @@
 
   .top-slot {
     min-width: 150px;
+    gap: 10px;
+  }
+
+  .top-slot img,
+  .top-poster-placeholder {
+    width: 60px;
+    flex-basis: 60px;
+  }
+
+  .top-slot-first img,
+  .top-slot-first .top-poster-placeholder {
+    width: 68px;
+    flex-basis: 68px;
+  }
+
+  .top-rank {
+    width: 24px;
   }
 
   .list-toolbar {

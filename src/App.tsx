@@ -751,8 +751,10 @@ function App() {
                   ) : (
                     <div className="top-poster-placeholder" aria-label="포스터 없음">🎬</div>
                   )}
-                  <h3>{record.title}</h3>
-                  <Stars value={record.rating} label={`${record.rating}점`} />
+                  <div className="top-slot-info">
+                    <h3>{record.title}</h3>
+                    <Stars value={record.rating} label={`${record.rating}점`} />
+                  </div>
                 </article>
               )
             })}
