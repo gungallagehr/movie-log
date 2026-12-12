@@ -641,7 +641,7 @@
   position: relative;
   min-height: 118px;
   display: grid;
-  grid-template-columns: 4px 74px minmax(0, 1fr);
+  grid-template-columns: 4px 74px minmax(0, 1fr) 92px;
   align-items: stretch;
   border: 1px solid #292b31;
   border-radius: 7px;
@@ -719,20 +719,24 @@
   color: #a7a7ad;
   font-size: 13px;
   line-height: 1.5;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
 }
 
 .card-actions {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
+  width: 92px;
   display: flex;
+  flex-direction: column;
+  justify-content: center;
   align-items: center;
   gap: 6px;
-  padding: 0;
+  padding: 10px 8px;
   opacity: 0;
   pointer-events: none;
-  transform: translateY(3px);
-  transition: opacity 160ms ease, transform 160ms ease;
+  transition: opacity 160ms ease;
 }
 
 .record-card:hover .card-actions,
@@ -740,10 +744,10 @@
 .record-card:focus .card-actions {
   opacity: 1;
   pointer-events: auto;
-  transform: translateY(0);
 }
 
 .card-actions button {
+  width: 76px;
   height: 34px;
   border: 1px solid #393b42;
   border-radius: 4px;
@@ -1302,12 +1306,11 @@
   }
 
   .record-card {
-    grid-template-columns: 4px 74px minmax(0, 1fr);
+    grid-template-columns: 4px 74px minmax(0, 1fr) 92px;
   }
 
   .record-card > .card-actions {
-    right: 12px;
-    bottom: 10px;
+    width: 92px;
   }
 
   .card-main {
@@ -1403,7 +1406,6 @@
   .card-actions {
     opacity: 1;
     pointer-events: auto;
-    transform: translateY(0);
   }
 }
 
@@ -1456,6 +1458,18 @@
 
   .record-card {
     grid-template-columns: 4px 64px minmax(0, 1fr);
+  }
+
+  .record-card .card-main {
+    grid-column: 3;
+  }
+
+  .record-card .card-actions {
+    grid-column: 2 / -1;
+    width: auto;
+    flex-direction: row;
+    justify-content: flex-end;
+    padding: 8px 10px;
   }
 
   .card-poster {
