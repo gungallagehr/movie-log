@@ -10,6 +10,7 @@ type MovieRecord = {
   posterPath?: string
   releaseYear?: string
   tmdbId?: number
+  topRank?: 1 | 2 | 3
 }
 
 type TmdbMovie = {
@@ -57,12 +58,26 @@ function loadRecords(): MovieRecord[] {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
     if (!saved) return []
-    return (JSON.parse(saved) as Partial<MovieRecord>[]).map((record) => {
+    const records = (JSON.parse(saved) as Partial<MovieRecord>[]).map((record) => {
       const rating = typeof record.rating === 'number'
         ? Math.min(5, Math.max(0.5, Math.round(record.rating * 2) / 2))
         : 0.5
-      return { ...record, rating } as MovieRecord
+      const topRank = record.topRank === 1 || record.topRank === 2 || record.topRank === 3
+        ? record.topRank
+        : undefined
+      return { ...record, rating, topRank } as MovieRecord
     })
+    const ranked = records
+      .filter((record): record is MovieRecord & { topRank: 1 | 2 | 3 } => record.topRank !== undefined)
+      .sort((a, b) => a.topRank - b.topRank)
+      .filter((record, index, all) => all.findIndex((item) => item.topRank === record.topRank) === index)
+    const normalized = records.map((record) => ({ ...record, topRank: undefined as 1 | 2 | 3 | undefined }))
+    ranked.forEach((record, index) => {
+      if (index >= 3) return
+      const target = normalized.find((item) => item.id === record.id)
+      if (target) target.topRank = (index + 1) as 1 | 2 | 3
+    })
+    return normalized
   } catch {
     return []
   }
@@ -179,6 +194,7 @@ function App() {
   const [castExpanded, setCastExpanded] = useState(false)
   const [overviewExpanded, setOverviewExpanded] = useState(false)
   const [overviewNeedsToggle, setOverviewNeedsToggle] = useState(false)
+  const [topReplacementOpen, setTopReplacementOpen] = useState(false)
 
   const modalRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLInputElement>(null)
@@ -457,6 +473,7 @@ function App() {
     setDetailSearchStatus('idle')
     setCastExpanded(false)
     setOverviewExpanded(false)
+    setTopReplacementOpen(false)
     setDetailOpen(true)
     if (record.tmdbId) void fetchMovieDetails(record.tmdbId)
   }
@@ -563,7 +580,86 @@ function App() {
   }
 
   const deleteRecord = (id: string) => {
-    setRecords((current) => current.filter((record) => record.id !== id))
+    setRecords((current) => {
+      const remaining = current.filter((record) => record.id !== id)
+      const ranked = remaining
+        .filter((record): record is MovieRecord & { topRank: 1 | 2 | 3 } => record.topRank !== undefined)
+        .sort((a, b) => (a.topRank ?? 0) - (b.topRank ?? 0))
+      const reranked = remaining.map((record) => ({ ...record, topRank: undefined as 1 | 2 | 3 | undefined }))
+      ranked.forEach((record, index) => {
+        const target = reranked.find((item) => item.id === record.id)
+        if (target) target.topRank = (index + 1) as 1 | 2 | 3
+      })
+      return reranked
+    })
+  }
+
+  const topRecords = useMemo(
+    () => records
+      .filter((record): record is MovieRecord & { topRank: 1 | 2 | 3 } => record.topRank !== undefined)
+      .sort((a, b) => a.topRank - b.topRank),
+    [records],
+  )
+
+  const addToTop = (record: MovieRecord) => {
+    if (record.topRank !== undefined) {
+      setRecords((current) => {
+        const next = current.map((item) =>
+          item.id === record.id ? { ...item, topRank: undefined } : item,
+        )
+        const rankedNext = next
+          .filter((item): item is MovieRecord & { topRank: 1 | 2 | 3 } => item.topRank !== undefined)
+          .sort((a, b) => a.topRank - b.topRank)
+        const reranked = next.map((item) => ({ ...item, topRank: undefined as 1 | 2 | 3 | undefined }))
+        rankedNext.forEach((item, index) => {
+          const target = reranked.find((candidate) => candidate.id === item.id)
+          if (target) target.topRank = (index + 1) as 1 | 2 | 3
+        })
+        return reranked
+      })
+      setDetailRecord((detail) => detail ? { ...detail, topRank: undefined } : detail)
+      return
+    }
+
+    if (topRecords.length >= 3) {
+      setTopReplacementOpen(true)
+      return
+    }
+
+    const occupied = new Set(topRecords.map((item) => item.topRank))
+    const rank = ([1, 2, 3] as const).find((value) => !occupied.has(value))!
+    setRecords((current) => current.map((item) =>
+      item.id === record.id ? { ...item, topRank: rank } : item,
+    ))
+    setDetailRecord((detail) => detail ? { ...detail, topRank: rank } : detail)
+  }
+
+  const replaceTopRecord = (oldRecord: MovieRecord) => {
+    if (!detailRecord) return
+    const oldRank = oldRecord.topRank
+    if (!oldRank) return
+    setRecords((current) => current.map((record) => {
+      if (record.id === oldRecord.id) return { ...record, topRank: undefined }
+      if (record.id === detailRecord.id) return { ...record, topRank: oldRank }
+      return record
+    }))
+    setDetailRecord({ ...detailRecord, topRank: oldRank })
+    setTopReplacementOpen(false)
+  }
+
+  const changeTopRank = (record: MovieRecord, rank: 1 | 2 | 3) => {
+    setRecords((current) => {
+      if (record.topRank === rank) return current
+      const occupant = current.find((item) => item.topRank === rank)
+      return current.map((item) => {
+        if (item.id === record.id) return { ...item, topRank: rank }
+        if (occupant && item.id === occupant.id) {
+          return { ...item, topRank: record.topRank }
+        }
+        return item
+      })
+    })
+    setDetailRecord((current) => current ? { ...current, topRank: rank } : current)
   }
 
   const canSubmit = modalMode === 'edit'
@@ -618,6 +714,51 @@ function App() {
           <span aria-hidden="true">+</span> 새 기록
         </button>
       </header>
+
+      {topRecords.length > 0 && (
+        <section className="top-section" aria-labelledby="top-title">
+          <div className="top-heading">
+            <h2 id="top-title"><span aria-hidden="true">♛</span> 나의 인생 영화 TOP 3</h2>
+          </div>
+          <div className="top-grid">
+            {[1, 2, 3].map((rank) => {
+              const record = topRecords.find((item) => item.topRank === rank)
+              if (!record) {
+                return (
+                  <div className="top-slot top-slot-empty" key={rank}>
+                    <span className="top-rank">{rank}</span>
+                    <p>상세 팝업에서 지정해 보세요</p>
+                  </div>
+                )
+              }
+              return (
+                <article
+                  className={rank === 1 ? 'top-slot top-slot-first' : 'top-slot'}
+                  key={record.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => openDetail(record)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault()
+                      openDetail(record)
+                    }
+                  }}
+                >
+                  <span className="top-rank">{rank}</span>
+                  {record.posterPath ? (
+                    <img src={`${TMDB_IMAGE}${record.posterPath}`} alt={`${record.title} 포스터`} />
+                  ) : (
+                    <div className="top-poster-placeholder" aria-label="포스터 없음">🎬</div>
+                  )}
+                  <h3>{record.title}</h3>
+                  <Stars value={record.rating} label={`${record.rating}점`} />
+                </article>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       <section className="records-section" aria-labelledby="records-title">
         <div className="records-heading">
@@ -705,7 +846,12 @@ function App() {
                           {record.releaseYear && <span className="release-year">{record.releaseYear} 개봉</span>}
                           <Stars value={record.rating} label={`${record.rating}점`} />
                         </div>
-                        <h3>{record.title}</h3>
+                        <div className="card-title-row">
+                          <h3>{record.title}</h3>
+                          {record.topRank && (
+                            <span className="top-badge">♛ {record.topRank}위</span>
+                          )}
+                        </div>
                         {record.review && <p className="card-review">“{record.review}”</p>}
                       </div>
                       <div className="card-actions">
@@ -996,6 +1142,50 @@ function App() {
                       <blockquote className="detail-review">
                         {detailRecord.review ? `“${detailRecord.review}”` : '한줄평 없음'}
                       </blockquote>
+                      <div className="top-toggle-row">
+                        <button
+                          type="button"
+                          className={detailRecord.topRank ? 'top-toggle active' : 'top-toggle'}
+                          onClick={() => addToTop(detailRecord)}
+                        >
+                          ♛ {detailRecord.topRank ? `TOP 3 · ${detailRecord.topRank}위` : '인생 영화 TOP 3에 추가'}
+                        </button>
+                        {detailRecord.topRank && (
+                          <label className="rank-change">
+                            순위 바꾸기
+                            <select
+                              value={detailRecord.topRank}
+                              onChange={(event) =>
+                                changeTopRank(detailRecord, Number(event.target.value) as 1 | 2 | 3)
+                              }
+                            >
+                              <option value={1}>1</option>
+                              <option value={2}>2</option>
+                              <option value={3}>3</option>
+                            </select>
+                          </label>
+                        )}
+                      </div>
+                      {topReplacementOpen && (
+                        <div className="top-replacement">
+                          <p>TOP 3가 가득 찼어요. 바꿀 영화를 선택하세요</p>
+                          <div className="top-replacement-list">
+                            {topRecords.map((record) => (
+                              <button type="button" key={record.id} onClick={() => replaceTopRecord(record)}>
+                                {record.posterPath ? (
+                                  <img src={`${TMDB_IMAGE}${record.posterPath}`} alt="" />
+                                ) : (
+                                  <span aria-hidden="true">🎬</span>
+                                )}
+                                <span>{record.title}</span>
+                              </button>
+                            ))}
+                          </div>
+                          <button type="button" className="replacement-cancel" onClick={() => setTopReplacementOpen(false)}>
+                            취소
+                          </button>
+                        </div>
+                      )}
                     </section>
                   </div>
                 </div>
