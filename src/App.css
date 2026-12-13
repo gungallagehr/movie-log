@@ -32,6 +32,39 @@ h3,
   gap: 16px;
 }
 
+.movie-logo {
+  flex: 0 0 auto;
+  color: var(--header-gold);
+  overflow: visible;
+  transition: transform 240ms ease;
+}
+
+.logo-reel,
+.logo-star {
+  transform-origin: 32px 32px;
+  transform-box: view-box;
+}
+
+.logo-star {
+  filter: drop-shadow(0 0 2px rgba(212, 180, 111, 0.6));
+}
+
+.brand-group:hover .logo-reel {
+  animation: logo-reel-spin 2.4s linear infinite;
+}
+
+@keyframes logo-reel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-group:hover .logo-reel {
+    animation: none;
+  }
+}
+
 .new-record-button,
 .empty-new-button {
   height: 42px;
@@ -54,19 +87,6 @@ h3,
 .header-button-hidden {
   visibility: hidden;
   pointer-events: none;
-}
-
-.brand-mark {
-  width: 54px;
-  height: 54px;
-  border: 1px solid #a98b50;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  color: #d4b46f;
-  font-family: Georgia, serif;
-  font-size: 25px;
-  box-shadow: inset 0 0 0 5px #111216;
 }
 
 .eyebrow,
@@ -1583,9 +1603,9 @@ h3,
     font-size: 30px;
   }
 
-  .brand-mark {
-    width: 48px;
-    height: 48px;
+  .brand-group .movie-logo {
+    width: 44px;
+    height: 44px;
   }
 
   .entry-panel {

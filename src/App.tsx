@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import Logo from './Logo'
 import './App.css'
 
 type MovieRecord = {
@@ -699,7 +700,7 @@ function App() {
     <main className="app-shell">
       <header className="app-header">
         <div className="brand-group">
-          <div className="brand-mark" aria-hidden="true">M</div>
+          <Logo size={56} />
           <div>
             <p className="eyebrow">MY CINEMA JOURNAL</p>
             <h1>나의 영화 기록</h1>

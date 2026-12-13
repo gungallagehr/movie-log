@@ -1,4 +1,6 @@
 :root {
+  --header-gold: #d4b46f;
+  --header-gold-border: #a98b50;
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #f0eee7;
   background: #111216;
