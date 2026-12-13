@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>To-Do List</title>
+<style>
+body { max-width: 880px; margin: 0 auto; padding: 24px 16px; font-family: "Malgun Gothic", sans-serif; line-height: 1.7; color: #222; }
+nav { padding: 12px 0; border-bottom: 2px solid #1f3864; margin-bottom: 24px; }
+nav a { margin-right: 16px; color: #1f3864; font-weight: bold; text-decoration: none; }
+h1, h2 { color: #1f3864; }
+table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+th, td { border: 1px solid #ccc; padding: 6px 10px; }
+th { background: #eef2fa; }
+code { background: #f2f2f2; padding: 2px 4px; }</style>
+</head>
+<body>
+<nav><a href="index.html">홈</a><a href="plan.html">기획서</a><a href="requirements.html">요구사항 정의서</a><a href="todo.html">To-Do List</a></nav>
+<h1>나의 영화 기록 To-Do List</h1>
+<p>작성자: 김건희 / 20261336</p>
+<h2>1. 개발 환경 준비</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Node.js, VS Code, Git 설치 확인</li>
+<li><input checked="" disabled="" type="checkbox"> Vite + React + TypeScript 프로젝트(movie-log) 생성</li>
+<li><input checked="" disabled="" type="checkbox"> TMDB 개발자 계정 가입과 API 키 발급</li>
+<li><input checked="" disabled="" type="checkbox"> .env.local에 VITE_TMDB_KEY 저장, .gitignore 확인</li>
+</ul>
+<h2>2. 필수(Must) 기능 구현</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> FR-02 기록 추가, 목록 카드 표시</li>
+<li><input checked="" disabled="" type="checkbox"> FR-06 0.5점 단위 별점 입력과 표시</li>
+<li><input checked="" disabled="" type="checkbox"> FR-07 기록 수정과 삭제</li>
+<li><input checked="" disabled="" type="checkbox"> FR-13 localStorage 저장과 새로고침 유지</li>
+<li><input checked="" disabled="" type="checkbox"> FR-03 TMDB 포스터 검색 (Enter 검색, 더 보기)</li>
+<li><input checked="" disabled="" type="checkbox"> FR-04 후보 선택 미리보기, 선택 해제, 다시 고르기</li>
+</ul>
+<h2>3. 선택(Should/Could) 기능 구현</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> FR-01 새 기록 모달 분리</li>
+<li><input checked="" disabled="" type="checkbox"> FR-05 직접 입력하기</li>
+<li><input checked="" disabled="" type="checkbox"> FR-08 제목 검색, 정렬, 별점 필터</li>
+<li><input checked="" disabled="" type="checkbox"> FR-09 더 보기, 리스트와 그리드 보기 전환</li>
+<li><input checked="" disabled="" type="checkbox"> FR-11 상세 팝업 (원제, 개봉일, 장르, 러닝타임, 감독, 출연진, 줄거리)</li>
+<li><input checked="" disabled="" type="checkbox"> FR-10 인생 영화 TOP 3 지정과 상단 컬렉션</li>
+<li><input checked="" disabled="" type="checkbox"> FR-12 카드 hover 버튼, 레이아웃 겹침 수정</li>
+<li><input checked="" disabled="" type="checkbox"> 로고, 파비콘, 폰트와 숫자 정렬 등 UI 다듬기</li>
+</ul>
+<h2>4. 테스트</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> 새로고침 후 데이터 유지 확인</li>
+<li><input checked="" disabled="" type="checkbox"> 포스터 없는 기존 기록의 호환성 확인</li>
+<li><input checked="" disabled="" type="checkbox"> npm run build 성공 확인</li>
+<li><input checked="" disabled="" type="checkbox"> F12 Console 오류 확인</li>
+<li><input disabled="" type="checkbox"> 모바일 화면(휴대폰)에서 최종 확인</li>
+</ul>
+<h2>5. 배포</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> GitHub 저장소 생성과 push (Public, .env.local 제외 확인)</li>
+<li><input checked="" disabled="" type="checkbox"> Vercel Import, 환경변수 VITE_TMDB_KEY 등록, 배포</li>
+<li><input checked="" disabled="" type="checkbox"> 배포 URL에서 포스터 검색과 상세 팝업 확인</li>
+<li><input disabled="" type="checkbox"> 기획서를 Netlify에 배포</li>
+</ul>
+<h2>6. 운영</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 배포 사이트에서 오류 확인 (F12 Console)</li>
+<li><input disabled="" type="checkbox"> 사용자 피드백 수집 (친구 2명 이상에게 사용 소감 받기)</li>
+<li><input disabled="" type="checkbox"> README 정리 (앱 소개, 기술, 배포 URL, TMDB 출처)</li>
+</ul>
+<h2>7. 최종 발표 준비</h2>
+<ul>
+<li><input disabled="" type="checkbox"> 발표용 영화 기록 5편 이상 미리 입력 (같은 브라우저로 시연)</li>
+<li><input disabled="" type="checkbox"> 데모 시나리오 정리 (기록, 검색, 별점, 상세, TOP 3)</li>
+<li><input disabled="" type="checkbox"> 개발 과정 회고와 AI 활용 경험 정리</li>
+</ul>
+
+</body>
+</html>
