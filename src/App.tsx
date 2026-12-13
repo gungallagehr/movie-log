@@ -718,7 +718,10 @@ function App() {
       {topRecords.length > 0 && (
         <section className="top-section" aria-labelledby="top-title">
           <div className="top-heading">
-            <h2 id="top-title"><span aria-hidden="true">♛</span> 나의 인생 영화 TOP 3</h2>
+            <h2 id="top-title">
+              <span className="top-title-crown" aria-hidden="true">♛</span>
+              <span>나의 인생 영화 TOP <span className="top-title-number">3</span></span>
+            </h2>
           </div>
           <div className="top-grid">
             {[1, 2, 3].map((rank) => {
