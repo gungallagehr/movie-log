@@ -39,7 +39,21 @@ type TmdbDetails = {
   }
 }
 
+type TmdbMeta = {
+  genres: Array<{ id: number; name: string }>
+  directors: Array<{ id: number; name: string }>
+}
+
+type Recommendation = {
+  id: number
+  title: string
+  poster_path: string | null
+  release_date?: string
+  reason: string
+}
+
 const STORAGE_KEY = 'movie-log.records'
+const TMDB_META_CACHE_KEY = 'movie-log.tmdb-meta'
 const TMDB_IMAGE = 'https://image.tmdb.org/t/p/w185'
 const TMDB_DETAILS_CACHE = new Map<number, Promise<TmdbDetails>>()
 
@@ -196,15 +210,32 @@ function App() {
   const [overviewExpanded, setOverviewExpanded] = useState(false)
   const [overviewNeedsToggle, setOverviewNeedsToggle] = useState(false)
   const [topReplacementOpen, setTopReplacementOpen] = useState(false)
+  const [analysisOpen, setAnalysisOpen] = useState(false)
+  const [metaById, setMetaById] = useState<Record<string, TmdbMeta>>(() => {
+    try {
+      return JSON.parse(localStorage.getItem(TMDB_META_CACHE_KEY) ?? '{}') as Record<string, TmdbMeta>
+    } catch {
+      return {}
+    }
+  })
+  const [metaLoading, setMetaLoading] = useState({ done: 0, total: 0 })
+  const [metaStatus, setMetaStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
+  const [recommendations, setRecommendations] = useState<Recommendation[]>([])
+  const [recommendStatus, setRecommendStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle')
 
   const modalRef = useRef<HTMLDivElement>(null)
   const titleRef = useRef<HTMLInputElement>(null)
   const detailRef = useRef<HTMLDivElement>(null)
   const overviewRef = useRef<HTMLParagraphElement>(null)
+  const analysisRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records))
   }, [records])
+
+  useEffect(() => {
+    localStorage.setItem(TMDB_META_CACHE_KEY, JSON.stringify(metaById))
+  }, [metaById])
 
   useEffect(() => {
     if (!modalOpen) return
@@ -279,6 +310,43 @@ function App() {
       document.removeEventListener('keydown', handleDetailKeyDown)
     }
   }, [detailOpen])
+
+  useEffect(() => {
+    if (!analysisOpen) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.setTimeout(() => analysisRef.current?.focus(), 0)
+
+    const handleAnalysisKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setAnalysisOpen(false)
+        return
+      }
+      if (event.key !== 'Tab') return
+
+      const focusable = analysisRef.current?.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), [tabindex]:not([tabindex="-1"])',
+      )
+      if (!focusable?.length) return
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault()
+        last.focus()
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleAnalysisKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      document.removeEventListener('keydown', handleAnalysisKeyDown)
+    }
+  }, [analysisOpen])
 
   const resetForm = () => {
     setTitle('')
@@ -451,6 +519,70 @@ function App() {
       TMDB_DETAILS_CACHE.delete(tmdbId)
       setDetailStatus('error')
     }
+  }
+
+  const loadTasteMeta = async (retry = false) => {
+    const linked = records.filter((record) => typeof record.tmdbId === 'number')
+    const apiKey = import.meta.env.VITE_TMDB_KEY
+    if (!linked.length) {
+      setMetaLoading({ done: 0, total: 0 })
+      setMetaStatus('ready')
+      return metaById
+    }
+    if (!apiKey) {
+      setMetaStatus('error')
+      setMetaLoading({ done: 0, total: linked.length })
+      return metaById
+    }
+
+    const uncached = linked.filter((record) => {
+      if (retry) return typeof record.tmdbId === 'number'
+      return typeof record.tmdbId === 'number' && !metaById[String(record.tmdbId)]
+    })
+    setMetaLoading({ done: linked.length - uncached.length, total: linked.length })
+    setMetaStatus('loading')
+
+    let done = linked.length - uncached.length
+    let failed = false
+    const nextMeta = { ...metaById }
+
+    for (let index = 0; index < uncached.length; index += 5) {
+      const batch = uncached.slice(index, index + 5)
+      await Promise.all(batch.map(async (record) => {
+        const tmdbId = record.tmdbId!
+        try {
+          let detailsPromise = TMDB_DETAILS_CACHE.get(tmdbId)
+          if (!detailsPromise) {
+            detailsPromise = (async () => {
+              const response = await fetch(
+                `https://api.themoviedb.org/3/movie/${tmdbId}?api_key=${encodeURIComponent(apiKey)}&language=ko-KR&append_to_response=credits`,
+              )
+              if (!response.ok) throw new Error('TMDB meta request failed')
+              return await response.json() as TmdbDetails
+            })()
+            TMDB_DETAILS_CACHE.set(tmdbId, detailsPromise)
+          }
+          const details = await detailsPromise
+          const meta: TmdbMeta = {
+            genres: details.genres ?? [],
+            directors: (details.credits?.crew ?? [])
+              .filter((person) => person.job === 'Director')
+              .map((person) => ({ id: person.id, name: person.name })),
+          }
+          nextMeta[String(tmdbId)] = meta
+          setMetaById((current) => ({ ...current, [tmdbId]: meta }))
+        } catch {
+          failed = true
+          TMDB_DETAILS_CACHE.delete(tmdbId)
+        } finally {
+          done += 1
+          setMetaLoading({ done, total: linked.length })
+        }
+      }))
+    }
+
+    setMetaStatus(failed ? 'error' : 'ready')
+    return nextMeta
   }
 
   useEffect(() => {
@@ -696,6 +828,235 @@ function App() {
     setVisibleCount(12)
   }
 
+  const tasteStats = useMemo(() => {
+    const averageRating = records.length
+      ? records.reduce((sum, record) => sum + record.rating, 0) / records.length
+      : 0
+
+    const ratingDistribution = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((rating) => ({
+      rating,
+      count: records.filter((record) => record.rating === rating).length,
+    }))
+
+    const genreMap = new Map<number, { id: number; name: string; count: number; ratingSum: number }>()
+    const directorMap = new Map<number, { id: number; name: string; count: number }>()
+    records.forEach((record) => {
+      if (!record.tmdbId) return
+      const meta = metaById[String(record.tmdbId)]
+      meta?.genres.forEach((genre) => {
+        const current = genreMap.get(genre.id) ?? { ...genre, count: 0, ratingSum: 0 }
+        current.count += 1
+        current.ratingSum += record.rating
+        genreMap.set(genre.id, current)
+      })
+      meta?.directors.forEach((director) => {
+        const current = directorMap.get(director.id) ?? { ...director, count: 0 }
+        current.count += 1
+        directorMap.set(director.id, current)
+      })
+    })
+
+    const genreStats = [...genreMap.values()]
+      .map((genre) => ({ ...genre, average: genre.ratingSum / genre.count }))
+      .sort((a, b) => b.count - a.count || b.average - a.average || a.name.localeCompare(b.name, 'ko-KR'))
+
+    const qualifyingDirectors = [...directorMap.values()].filter((director) =>
+      records.some((record) =>
+        record.rating >= 4 &&
+        record.tmdbId &&
+        metaById[String(record.tmdbId)]?.directors.some((item) => item.id === director.id),
+      ),
+    )
+    const directorStats = qualifyingDirectors
+      .map((director) => {
+        const count = records.filter((record) =>
+          record.rating >= 4 &&
+          record.tmdbId &&
+          metaById[String(record.tmdbId)]?.directors.some((item) => item.id === director.id),
+        ).length
+        return { ...director, count }
+      })
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'ko-KR'))
+
+    const topGenre = genreStats.find((genre) => genre.count >= 2)
+      ? [...genreStats]
+          .filter((genre) => genre.count >= 2)
+          .sort((a, b) => b.average - a.average || b.count - a.count)[0]
+      : undefined
+
+    const highRated = records.filter((record) => record.rating >= 4)
+    const bestRecord = highRated.length
+      ? [...highRated].sort((a, b) =>
+          b.rating - a.rating ||
+          b.watchedAt.localeCompare(a.watchedAt) ||
+          a.title.localeCompare(b.title, 'ko-KR'),
+        )[0]
+      : [...records].sort((a, b) =>
+          b.rating - a.rating ||
+          b.watchedAt.localeCompare(a.watchedAt),
+        )[0]
+
+    const monthly: Array<{ key: string; label: string; count: number }> = []
+    for (let offset = 5; offset >= 0; offset -= 1) {
+      const date = new Date()
+      date.setDate(1)
+      date.setMonth(date.getMonth() - offset)
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+      monthly.push({
+        key,
+        label: `${date.getMonth() + 1}월`,
+        count: records.filter((record) => record.watchedAt.slice(0, 7) === key).length,
+      })
+    }
+
+    return {
+      averageRating,
+      ratingDistribution,
+      genreStats,
+      directorStats,
+      topGenre,
+      bestRecord,
+      monthly,
+      unclassifiedCount: records.filter((record) => !record.tmdbId).length,
+    }
+  }, [records, metaById])
+
+  const loadRecommendations = async (metaSnapshot: Record<string, TmdbMeta>) => {
+    const apiKey = import.meta.env.VITE_TMDB_KEY
+    if (!apiKey) {
+      setRecommendStatus('error')
+      return
+    }
+
+    setRecommendStatus('loading')
+    setRecommendations([])
+
+    const genreMap = new Map<number, { id: number; name: string; count: number; ratingSum: number }>()
+    const directorMap = new Map<number, { id: number; name: string; count: number }>()
+    records.forEach((record) => {
+      if (!record.tmdbId) return
+      const meta = metaSnapshot[String(record.tmdbId)]
+      meta?.genres.forEach((genre) => {
+        const current = genreMap.get(genre.id) ?? { ...genre, count: 0, ratingSum: 0 }
+        current.count += 1
+        current.ratingSum += record.rating
+        genreMap.set(genre.id, current)
+      })
+      if (record.rating >= 4) {
+        meta?.directors.forEach((director) => {
+          const current = directorMap.get(director.id) ?? { ...director, count: 0 }
+          current.count += 1
+          directorMap.set(director.id, current)
+        })
+      }
+    })
+
+    const topGenre = [...genreMap.values()]
+      .filter((genre) => genre.count >= 2)
+      .sort((a, b) => (b.ratingSum / b.count) - (a.ratingSum / a.count) || b.count - a.count)[0]
+    const topDirector = [...directorMap.values()].sort((a, b) => b.count - a.count)[0]
+    const recordedIds = new Set(records.map((record) => record.tmdbId).filter((id): id is number => typeof id === 'number'))
+    const next: Recommendation[] = []
+
+    try {
+      if (topGenre) {
+        const genreResponse = await fetch(
+          `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(apiKey)}&language=ko-KR&with_genres=${topGenre.id}&sort_by=vote_average.desc&vote_count.gte=500`,
+        )
+        if (!genreResponse.ok) throw new Error('genre recommendation failed')
+        const genreData = await genreResponse.json() as { results?: Array<{ id: number; title: string; poster_path: string | null; release_date?: string }> }
+        for (const movie of (genreData.results ?? [])) {
+          if (!recordedIds.has(movie.id) && !next.some((item) => item.id === movie.id) && next.length < 2) {
+            next.push({
+              id: movie.id,
+              title: movie.title,
+              poster_path: movie.poster_path,
+              release_date: movie.release_date,
+              reason: `${topGenre.name} 장르 평점 상위`,
+            })
+          }
+        }
+      }
+
+      if (topDirector) {
+        const directorResponse = await fetch(
+          `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(apiKey)}&language=ko-KR&with_crew=${topDirector.id}&sort_by=vote_average.desc&vote_count.gte=200`,
+        )
+        if (!directorResponse.ok) throw new Error('director recommendation failed')
+        const directorData = await directorResponse.json() as { results?: Array<{ id: number; title: string; poster_path: string | null; release_date?: string }> }
+        for (const movie of (directorData.results ?? [])) {
+          if (!recordedIds.has(movie.id) && !next.some((item) => item.id === movie.id)) {
+            next.push({
+              id: movie.id,
+              title: movie.title,
+              poster_path: movie.poster_path,
+              release_date: movie.release_date,
+              reason: `${topDirector.name} 감독 작품`,
+            })
+            break
+          }
+        }
+      }
+
+      if (next.length < 3 && topGenre) {
+        const extraResponse = await fetch(
+          `https://api.themoviedb.org/3/discover/movie?api_key=${encodeURIComponent(apiKey)}&language=ko-KR&with_genres=${topGenre.id}&sort_by=vote_average.desc&vote_count.gte=500`,
+        )
+        if (!extraResponse.ok) throw new Error('genre recommendation failed')
+        const extraData = await extraResponse.json() as { results?: Array<{ id: number; title: string; poster_path: string | null; release_date?: string }> }
+        for (const movie of (extraData.results ?? [])) {
+          if (!recordedIds.has(movie.id) && !next.some((item) => item.id === movie.id)) {
+            next.push({
+              id: movie.id,
+              title: movie.title,
+              poster_path: movie.poster_path,
+              release_date: movie.release_date,
+              reason: `${topGenre.name} 장르 평점 상위`,
+            })
+          }
+          if (next.length >= 3) break
+        }
+      }
+
+      setRecommendations(next)
+      setRecommendStatus(next.length ? 'ready' : 'error')
+    } catch {
+      setRecommendations([])
+      setRecommendStatus('error')
+    }
+  }
+
+  const openAnalysis = async () => {
+    setAnalysisOpen(true)
+    setRecommendStatus('idle')
+    const metaSnapshot = await loadTasteMeta()
+    await loadRecommendations(metaSnapshot)
+  }
+
+  const openRecommendationRecord = (movie: Recommendation) => {
+    resetForm()
+    setModalMode('add')
+    setEditingId(null)
+    setTitle(movie.title)
+    setSelectedMovie({
+      id: movie.id,
+      title: movie.title,
+      poster_path: movie.poster_path,
+      release_date: movie.release_date,
+    })
+    setSelectedPosterPath(movie.poster_path ?? undefined)
+    setSelectedReleaseYear(movie.release_date?.slice(0, 4) || undefined)
+    setInitialSnapshot(JSON.stringify({
+      title: movie.title,
+      watchedAt: getToday(),
+      rating: null,
+      review: '',
+      directMode: false,
+    }))
+    setAnalysisOpen(false)
+    setModalOpen(true)
+  }
+
   return (
     <main className="app-shell">
       <header className="app-header">
@@ -706,14 +1067,21 @@ function App() {
             <h1>나의 영화 기록</h1>
           </div>
         </div>
-        <button
-          type="button"
-          className={records.length > 0 ? 'new-record-button' : 'new-record-button header-button-hidden'}
-          onClick={openAddModal}
-          tabIndex={records.length > 0 ? 0 : -1}
-        >
-          <span aria-hidden="true">+</span> 새 기록
-        </button>
+        <div className="header-actions">
+          {records.length > 0 && (
+            <button type="button" className="analysis-button" onClick={() => void openAnalysis()}>
+              취향 분석
+            </button>
+          )}
+          <button
+            type="button"
+            className={records.length > 0 ? 'new-record-button' : 'new-record-button header-button-hidden'}
+            onClick={openAddModal}
+            tabIndex={records.length > 0 ? 0 : -1}
+          >
+            <span aria-hidden="true">+</span> 새 기록
+          </button>
+        </div>
       </header>
 
       {topRecords.length > 0 && (
@@ -896,6 +1264,192 @@ function App() {
       <footer className="tmdb-footer">
         This product uses the TMDB API but is not endorsed or certified by TMDB.
       </footer>
+
+      {analysisOpen && (
+        <div
+          className="modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setAnalysisOpen(false)
+          }}
+        >
+          <div
+            className="analysis-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="analysis-title"
+            ref={analysisRef}
+            tabIndex={-1}
+          >
+            <div className="analysis-header">
+              <div>
+                <p className="analysis-disclaimer">이 분석은 AI가 아니라 내 기록으로 계산한 통계예요</p>
+                <h2 id="analysis-title">취향 분석</h2>
+              </div>
+              <button type="button" className="modal-close" onClick={() => setAnalysisOpen(false)} aria-label="닫기">×</button>
+            </div>
+
+            {records.length < 3 && (
+              <p className="analysis-minimum">기록이 3편 이상 쌓이면 분석이 정확해져요</p>
+            )}
+
+            {metaStatus === 'loading' && (
+              <p className="analysis-loading">
+                장르 정보 불러오는 중 {metaLoading.done}/{metaLoading.total}
+              </p>
+            )}
+            {(metaStatus === 'error') && (
+              <button type="button" className="analysis-retry" onClick={() => void openAnalysis()}>
+                다시 시도
+              </button>
+            )}
+
+            {tasteStats.unclassifiedCount > 0 && (
+              <p className="unclassified-count">장르 미분류 {tasteStats.unclassifiedCount}편</p>
+            )}
+
+            <div className="analysis-grid">
+              <section className="analysis-card" aria-labelledby="taste-summary-title">
+                <h3 id="taste-summary-title">내 영화 성향 요약</h3>
+                <div className="average-rating">
+                  <span>평균 종합 별점</span>
+                  <strong>{tasteStats.averageRating.toFixed(1)} / 5</strong>
+                </div>
+
+                <div className="distribution">
+                  <h4>별점 분포</h4>
+                  {tasteStats.ratingDistribution.map((item) => {
+                    const maxCount = Math.max(1, ...tasteStats.ratingDistribution.map((entry) => entry.count))
+                    return (
+                      <div className="distribution-row" key={item.rating}>
+                        <span>{item.rating.toFixed(1)}</span>
+                        <div className="distribution-track">
+                          <div
+                            className="distribution-bar"
+                            style={{ width: `${(item.count / maxCount) * 100}%` }}
+                          />
+                        </div>
+                        <b>{item.count}</b>
+                      </div>
+                    )
+                  })}
+                </div>
+
+                <div className="genre-top">
+                  <h4>최다 감상 장르 TOP 3</h4>
+                  {tasteStats.genreStats.length ? tasteStats.genreStats.slice(0, 3).map((genre) => {
+                    const maxCount = Math.max(1, ...tasteStats.genreStats.map((item) => item.count))
+                    return (
+                      <div className="genre-row" key={genre.id}>
+                        <div><span>{genre.name}</span><b>{genre.count}편</b></div>
+                        <div className="genre-track">
+                          <div style={{ width: `${(genre.count / maxCount) * 100}%` }} />
+                        </div>
+                      </div>
+                    )
+                  }) : <p>연결된 장르 정보가 아직 없어요.</p>}
+                </div>
+
+                <div className="monthly-section">
+                  <h4>최근 6개월 감상</h4>
+                  <div className="monthly-bars">
+                    {tasteStats.monthly.map((month) => {
+                      const maxCount = Math.max(1, ...tasteStats.monthly.map((item) => item.count))
+                      return (
+                        <div className="monthly-column" key={month.key}>
+                          <span>{month.count}</span>
+                          <div className="monthly-track">
+                            <div style={{ height: `${(month.count / maxCount) * 100}%` }} />
+                          </div>
+                          <small>{month.label}</small>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              </section>
+
+              <section className="analysis-card" aria-labelledby="director-title">
+                <h3 id="director-title">선호 감독 &amp; 인생작</h3>
+                <div className="director-list">
+                  {tasteStats.directorStats.length ? tasteStats.directorStats.map((director) => (
+                    <div className={director.count >= 2 ? 'director-row emphasized' : 'director-row'} key={director.id}>
+                      <span>{director.name}</span>
+                      <b>{director.count}편</b>
+                    </div>
+                  )) : <p>4.0점 이상 영화를 기록하면 감독을 분석해요.</p>}
+                </div>
+
+                {tasteStats.bestRecord ? (
+                  <button
+                    type="button"
+                    className="best-record"
+                    onClick={() => {
+                      setAnalysisOpen(false)
+                      openDetail(tasteStats.bestRecord!)
+                    }}
+                  >
+                    {tasteStats.bestRecord.posterPath ? (
+                      <img src={`${TMDB_IMAGE}${tasteStats.bestRecord.posterPath}`} alt="" />
+                    ) : (
+                      <span className="best-record-placeholder" aria-hidden="true">🎬</span>
+                    )}
+                    <span className="best-record-info">
+                      <small>최고 평점 작품</small>
+                      <strong>{tasteStats.bestRecord.title}</strong>
+                      <b>{tasteStats.bestRecord.rating.toFixed(1)} / 5</b>
+                      {tasteStats.bestRecord.review && <em>“{tasteStats.bestRecord.review}”</em>}
+                    </span>
+                  </button>
+                ) : (
+                  <p className="analysis-empty">4.0점 이상 영화를 기록하면 보여드려요</p>
+                )}
+              </section>
+
+              <section className="analysis-card" aria-labelledby="recommend-title">
+                <h3 id="recommend-title">맞춤 추천 가이드</h3>
+                {tasteStats.topGenre ? (
+                  <div className="recommend-keyword">
+                    <strong>{tasteStats.topGenre.name} 영화</strong>
+                    <span>평균 {tasteStats.topGenre.average.toFixed(1)}점 · {tasteStats.topGenre.count}편 기록</span>
+                    <small>추천 탐색 키워드</small>
+                  </div>
+                ) : (
+                  <p>2편 이상 기록한 장르가 있으면 추천 키워드를 만들어요.</p>
+                )}
+
+                {recommendStatus === 'loading' && <p className="recommend-loading">추천을 불러오는 중이에요...</p>}
+                {recommendStatus === 'error' && (
+                  <div className="recommend-error">
+                    <p>추천을 불러오지 못했어요</p>
+                    <button type="button" onClick={() => void openAnalysis()}>다시 시도</button>
+                  </div>
+                )}
+                {recommendStatus === 'ready' && recommendations.length === 0 && (
+                  <p className="recommend-loading">추천 결과가 없어요</p>
+                )}
+                {recommendations.length > 0 && (
+                  <div className="recommend-list">
+                    {recommendations.map((movie) => (
+                      <article className="recommend-card" key={movie.id}>
+                        {movie.poster_path ? (
+                          <img src={`${TMDB_IMAGE}${movie.poster_path}`} alt="" />
+                        ) : (
+                          <span className="recommend-placeholder" aria-hidden="true">🎬</span>
+                        )}
+                        <div>
+                          <strong>{movie.title}</strong>
+                          <small>{movie.reason}</small>
+                          <button type="button" onClick={() => openRecommendationRecord(movie)}>기록하러 가기</button>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          </div>
+        </div>
+      )}
 
       {modalOpen && (
         <div className="modal-overlay" onMouseDown={(event) => {
