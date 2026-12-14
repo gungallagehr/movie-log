@@ -1,30 +1,10 @@
-<!doctype html>
-<html lang="ko">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>기획서</title>
-<style>
-body { max-width: 880px; margin: 0 auto; padding: 24px 16px; font-family: "Malgun Gothic", sans-serif; line-height: 1.7; color: #222; }
-nav { padding: 12px 0; border-bottom: 2px solid #1f3864; margin-bottom: 24px; }
-nav a { margin-right: 16px; color: #1f3864; font-weight: bold; text-decoration: none; }
-h1, h2 { color: #1f3864; }
-table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
-th, td { border: 1px solid #ccc; padding: 6px 10px; }
-th { background: #eef2fa; }
-code { background: #f2f2f2; padding: 2px 4px; }</style>
-</head>
-<body>
-<nav><a href="index.html">홈</a><a href="plan.html">기획서</a><a href="requirements.html">요구사항 정의서</a><a href="todo.html">To-Do List</a></nav>
-<h1>나의 영화 기록 (My Cinema Journal) 기획서</h1>
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>나의 영화 기록 기획서 | 나의 영화 기록</title><meta name="description" content="나의 영화 기록(My Cinema Journal) 프로젝트 문서: 기획서, 요구사항 정의서, To-Do List"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@500;700&display=swap"><link rel="stylesheet" href="style.css"></head><body><header class="topnav"><div class="wrap"><a class="brand" href="index.html"><svg class="" viewBox="0 0 100 100" aria-hidden="true" fill="none"><circle cx="50" cy="50" r="48" stroke="currentColor" stroke-width="1.5"/><circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="1"/><circle cx="50" cy="50" r="34" stroke="currentColor" stroke-width="2"/><circle cx="72.00" cy="50.00" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="61.00" cy="69.05" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="39.00" cy="69.05" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="28.00" cy="50.00" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="39.00" cy="30.95" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="61.00" cy="30.95" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6"/><polygon points="50.00,39.00 52.70,46.28 60.46,46.60 54.37,51.42 56.47,58.90 50.00,54.60 43.53,58.90 45.63,51.42 39.54,46.60 47.30,46.28" fill="currentColor"/></svg>나의 영화 기록</a><a class="link" href="index.html">홈</a><a class="link active" href="plan.html">기획서</a><a class="link" href="requirements.html">요구사항 정의서</a><a class="link" href="todo.html">Todo List</a><a class="link" href="https://movie-log-rust.vercel.app/" target="_blank" rel="noopener">웹앱 ↗</a></div></header><main class="wrap"><div class="pagehead"><p class="eyebrow">PLAN</p><h1>나의 영화 기록 기획서</h1><div class="meta">김건희 / 20261336 · 2026-12-14</div></div><article class="doc"><h1>나의 영화 기록 기획서</h1>
 <blockquote>
-<p>한 줄 소개: 본 영화를 포스터와 별점, 한줄평으로 남기고 나만의 인생 영화 TOP 3까지 모아 보는 개인 영화 저널 웹앱</p>
+<p>한 줄 소개: 본 영화를 포스터, 별점, 한줄평으로 남기고 나만의 인생 영화 TOP 3와 취향 통계까지 모아 보는 개인 영화 저널 웹앱</p>
 </blockquote>
-<p>작성자: 김건희 / 20261336
-웹앱: <a href="https://movie-log-rust.vercel.app/">https://movie-log-rust.vercel.app/</a>
-GitHub: <a href="https://github.com/gungallagehr/movie-log">https://github.com/gungallagehr/movie-log</a></p>
+
 <h2>1. 서비스 개요</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>구분</th>
@@ -37,95 +17,186 @@ GitHub: <a href="https://github.com/gungallagehr/movie-log">https://github.com/g
 </tr>
 <tr>
 <td>한 줄 소개</td>
-<td>영화 감상을 포스터, 별점, 한줄평으로 기록하고 관리하는 개인 저널</td>
+<td>영화 감상을 포스터, 별점, 한줄평으로 기록하고 취향을 돌아보는 개인 저널</td>
 </tr>
 <tr>
-<td>대상</td>
-<td>영화를 자주 보고 감상을 남기고 싶은 대학생과 일반 사용자</td>
+<td>대상 사용자</td>
+<td>영화를 보고 감상을 남기고 싶은 대학생과 일반 사용자</td>
 </tr>
 <tr>
 <td>USP</td>
-<td>로그인과 서버 없이 바로 쓰고, 0.5점 단위 별점과 TMDB 포스터 검색, 인생 영화 TOP 3 컬렉션을 한 화면에서 제공</td>
+<td>회원가입과 서버 없이 열자마자 기록하고, 0.5점 별점, TMDB 포스터 검색, 인생 영화 TOP 3, 통계 기반 취향 분석을 한 앱에서 제공</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h2>2. 추진 배경 및 문제 정의</h2>
 <ul>
-<li>영화를 본 뒤 감상과 점수를 남기지 않으면 시간이 지나 제목과 느낌이 기억나지 않는다.</li>
-<li>메모 앱이나 엑셀은 포스터와 별점이 없어 다시 보기에 불편하다.</li>
-<li>기존 영화 서비스는 회원가입이 필요하고 다른 사람의 평가가 섞여 있어, 나만의 기록장으로 쓰기에는 기능이 많고 무겁다.</li>
+<li>영화를 본 뒤 점수와 감상을 남기지 않으면 시간이 지나 제목과 느낌이 기억나지 않는다.</li>
+<li>메모 앱이나 엑셀은 포스터와 별점이 없고 다시 훑어보기 불편하다.</li>
+<li>기존 영화 서비스는 계정이 필요하고 커뮤니티와 추천 중심이라, 조용히 나만의 기록장으로 쓰기에는 기능이 많다.</li>
 </ul>
+<p>한 문장 정의: 영화를 자주 보는 대학생이, 본 영화를 금방 잊어버리는 불편을, 가볍게 쓰는 개인 영화 저널로 해결한다.</p>
 <h2>3. 목표 고객 및 페르소나</h2>
-<table>
+<h3>3.1 STP 분석</h3>
+<div class="table-wrap"><table>
 <thead>
 <tr>
-<th>구분</th>
+<th>단계</th>
 <th>내용</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>1차 타깃</td>
-<td>한 달에 2편 이상 영화를 보고 감상을 남기고 싶은 대학생</td>
+<td>세분화</td>
+<td>1) 영화를 자주 보는 대학생 2) 직장인 영화 애호가 3) 영화 동아리 활동자 4) 가끔 보는 일반 관객</td>
 </tr>
 <tr>
-<td>페르소나</td>
-<td>경영정보학과 2학년 이영화(21세). 영화를 보고 나면 친구에게 말하고 잊어버려서, 점수와 한줄평을 간단히 남기고 싶다.</td>
+<td>목표 고객</td>
+<td>영화를 자주 보고 감상을 기록하고 싶지만 계정 가입과 복잡한 기능은 부담스러운 대학생</td>
+</tr>
+<tr>
+<td>포지셔닝</td>
+<td>가입 없이 바로 쓰는, 나만을 위한 영화 일기장</td>
+</tr>
+</tbody></table></div>
+<h3>3.2 페르소나</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>이름, 나이</td>
+<td>이영화, 21세</td>
+</tr>
+<tr>
+<td>상황</td>
+<td>경영정보학과 2학년, 한 달에 2편 이상 영화를 본다</td>
+</tr>
+<tr>
+<td>목표</td>
+<td>본 영화의 점수와 한줄평을 남기고 연말에 돌아보고 싶다</td>
+</tr>
+<tr>
+<td>불편</td>
+<td>영화를 보고 나면 친구에게 말하고 잊어버린다. 앱은 가입이 번거롭다</td>
 </tr>
 <tr>
 <td>사용 순간</td>
-<td>영화관을 나온 직후 휴대폰으로 별점과 한줄평을 기록, 연말에 한 해 감상 목록을 돌아볼 때</td>
+<td>영화관을 나온 직후 휴대폰으로 기록, 연말에 한 해를 돌아볼 때</td>
 </tr>
-</tbody></table>
-<h3>사용자 시나리오</h3>
-<p>이영화 씨는 영화를 보고 나와 앱을 열고 새 기록 버튼을 누른다(FR-01). 제목을 검색해 포스터가 있는 후보를 고르고(FR-03, FR-04), 별을 눌러 3.5점을 준 뒤 한줄평을 적어 저장한다(FR-02). 연말에는 별점 높은 순으로 정렬해(FR-08) 가장 아끼는 영화를 상세 팝업에서 인생 영화 TOP 3로 지정한다(FR-10).</p>
+</tbody></table></div>
+<h3>3.3 사용자 시나리오</h3>
+<p>이영화 씨는 영화를 보고 나와 새 기록 버튼을 누른다(FR-01). 제목을 검색해 포스터가 있는 후보를 고르고(FR-03, FR-04), 별을 눌러 3.5점을 준 뒤 한줄평을 적어 저장한다(FR-02, FR-06). 연말에는 별점 높은 순으로 정렬하고(FR-08), 가장 아끼는 영화를 상세 팝업에서 인생 영화 TOP 3로 지정한다(FR-10). 마지막으로 취향 분석을 열어 올해 가장 많이 본 장르와 평균 별점을 확인한다(FR-14).</p>
 <h2>4. 경쟁 서비스 분석</h2>
-<p>아래는 조사 대상 후보이며, 제출 전에 각 서비스 사이트에 직접 접속해 내용을 확인하고 수정한다.</p>
-<table>
+<p>아래 내용은 앱스토어 설명과 공식 소개를 바탕으로 정리했으며, 제출 전 각 사이트에 직접 접속해 최종 확인한다.</p>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>구분</th>
 <th>서비스</th>
 <th>유형</th>
+<th>주요 기능</th>
+<th>가격, 수익 모델</th>
 <th>강점</th>
-<th>약점(내 앱 대비)</th>
+<th>약점 (내 앱 대비)</th>
 </tr>
 </thead>
 <tbody><tr>
-<td>직접 경쟁</td>
-<td>Letterboxd</td>
-<td>웹/앱</td>
-<td>영화 기록과 소셜 기능</td>
-<td>영어 중심, 계정 필요, 기능이 많음</td>
+<td>직접</td>
+<td><a href="https://letterboxd.com">Letterboxd</a></td>
+<td>웹, 앱</td>
+<td>영화 기록(다이어리), 별점, 리뷰, 리스트, 소셜</td>
+<td>무료와 유료(Pro, Patron) 구독</td>
+<td>포스터 중심 디자인, 활발한 영화 커뮤니티</td>
+<td>영어 중심, 참여하려면 계정 필요, 소셜 위주</td>
 </tr>
 <tr>
-<td>직접 경쟁</td>
-<td>왓챠피디아</td>
-<td>웹/앱</td>
-<td>국내 영화 평가 커뮤니티</td>
-<td>계정 필요, 타인의 평가 중심</td>
+<td>직접</td>
+<td><a href="https://pedia.watcha.com">왓챠피디아</a></td>
+<td>웹, 앱</td>
+<td>영화, 드라마, 도서, 웹툰 평가와 추천, 취향 분석</td>
+<td>앱 무료</td>
+<td>방대한 평가 데이터 기반 추천, 한국어</td>
+<td>계정 필요, 여러 분야가 섞여 영화만 조용히 기록하기에는 복잡</td>
 </tr>
 <tr>
-<td>간접 경쟁</td>
-<td>메모 앱</td>
+<td>직접</td>
+<td><a href="https://trakt.tv">Trakt</a></td>
+<td>웹, 앱</td>
+<td>시청 기록, 워치리스트, 통계, 캘린더</td>
+<td>무료와 VIP 구독</td>
+<td>시청 이력과 통계가 상세함</td>
+<td>영어 중심, 일부 통계는 유료, TV 시리즈 중심의 복잡한 화면</td>
+</tr>
+<tr>
+<td>간접</td>
+<td>메모 앱 (노트, 메모)</td>
 <td>앱</td>
-<td>간편함</td>
-<td>포스터, 별점, 정렬 기능 없음</td>
+<td>자유로운 글 기록</td>
+<td>대부분 무료</td>
+<td>즉시 쓸 수 있음</td>
+<td>포스터, 별점, 정렬이 없음</td>
 </tr>
 <tr>
-<td>간접 경쟁</td>
-<td>엑셀/구글 시트</td>
-<td>웹/앱</td>
-<td>자유로운 정리</td>
+<td>간접</td>
+<td>엑셀, 구글 시트</td>
+<td>웹, 앱</td>
+<td>표로 정리</td>
+<td>무료</td>
+<td>자유로운 구조</td>
 <td>입력이 번거롭고 시각적이지 않음</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
+<p>사용 소감: Letterboxd와 왓챠피디아를 직접 써 보고 좋았던 점과 불편했던 점을 2줄씩 추가한다. (제출 전 작성)</p>
 <h2>5. 차별화 전략</h2>
+<h3>5.1 포지셔닝 맵</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>서비스</th>
+<th>시작의 가벼움</th>
+<th>나만의 기록 집중도</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Letterboxd</td>
+<td>낮음 (계정, 영어)</td>
+<td>중간 (소셜 중심)</td>
+</tr>
+<tr>
+<td>왓챠피디아</td>
+<td>낮음 (계정, 다양한 분야)</td>
+<td>중간 (추천 중심)</td>
+</tr>
+<tr>
+<td>Trakt</td>
+<td>낮음</td>
+<td>중간 (TV 추적 중심)</td>
+</tr>
+<tr>
+<td>메모 앱</td>
+<td>높음</td>
+<td>낮음 (포스터와 별점 없음)</td>
+</tr>
+<tr>
+<td><strong>나의 영화 기록</strong></td>
+<td><strong>높음 (가입 없이 바로)</strong></td>
+<td><strong>높음 (기록과 회고에 집중)</strong></td>
+</tr>
+</tbody></table></div>
+<h3>5.2 차별화 포인트</h3>
 <ol>
-<li><strong>가볍게 시작</strong>: 로그인과 설치 없이 열자마자 기록한다.</li>
-<li><strong>TMDB 연동</strong>: 제목만 검색하면 포스터, 개봉연도가 자동으로 채워지고 상세 정보(감독, 출연진, 줄거리)를 볼 수 있다.</li>
-<li><strong>나만의 컬렉션</strong>: 0.5점 단위 별점과 인생 영화 TOP 3로 취향을 한눈에 보여준다.</li>
+<li><strong>가볍게 시작</strong>: 회원가입과 설치 없이 열자마자 기록한다. 데이터는 내 브라우저에만 저장된다.</li>
+<li><strong>TMDB 연동 포스터 검색</strong>: 제목만 검색하면 포스터와 개봉연도가 채워지고 감독, 출연진, 줄거리를 볼 수 있다.</li>
+<li><strong>회고 기능</strong>: 0.5점 별점, 인생 영화 TOP 3, 통계 기반 취향 분석으로 나의 취향을 돌아본다.</li>
 </ol>
+<h3>5.3 따라 하기 어려운 이유</h3>
+<p>대형 서비스는 커뮤니티와 추천이 핵심이라 계정 없는 개인 기록장으로 방향을 바꾸기 어렵다. 이 앱은 &quot;혼자 조용히 기록&quot;이라는 좁은 영역에 집중한다.</p>
+<h3>5.4 USP</h3>
+<p>&quot;가입 없이 열자마자 쓰는, 포스터와 별점이 있는 나만의 영화 일기장.&quot;</p>
 <h2>6. 핵심 기능</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>우선순위</th>
@@ -133,29 +204,29 @@ GitHub: <a href="https://github.com/gungallagehr/movie-log">https://github.com/g
 </tr>
 </thead>
 <tbody><tr>
-<td>Must</td>
-<td>영화 기록 추가·수정·삭제, 별점(0.5점 단위), localStorage 저장, TMDB 포스터 검색</td>
+<td><span class="badge must">Must</span></td>
+<td>영화 기록 추가, 수정, 삭제 / 0.5점 단위 별점 / localStorage 저장 / TMDB 포스터 검색</td>
 </tr>
 <tr>
-<td>Should</td>
-<td>제목 검색·정렬·별점 필터, 더 보기, 영화 상세 팝업</td>
+<td><span class="badge should">Should</span></td>
+<td>제목 검색, 정렬, 별점 필터 / 더 보기 / 영화 상세 팝업 / 직접 입력</td>
 </tr>
 <tr>
-<td>Could</td>
-<td>인생 영화 TOP 3, 리스트/포스터 그리드 보기 전환</td>
+<td><span class="badge could">Could</span></td>
+<td>인생 영화 TOP 3 / 리스트와 포스터 그리드 보기 전환 / 통계 기반 취향 분석</td>
 </tr>
 <tr>
-<td>Won&#39;t</td>
-<td>로그인, 다른 사용자와 공유, AI 취향 분석(이번 학기 제외)</td>
+<td><span class="badge wont">Won’t</span></td>
+<td>로그인, 다른 사용자와 공유, 외부 AI 키 기반 분석, 항목별 세부 평점</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h2>7. 수익 모델 및 사업성</h2>
 <ul>
-<li>이번 학기에는 수익을 내지 않는 학습용 비상업적 프로젝트이다. TMDB API 약관상 비상업적 개인 용도로만 사용한다.</li>
+<li>이번 학기에는 수익이 없는 학습용 비상업적 프로젝트이다. TMDB API 약관상 비상업적 개인 용도로만 사용한다.</li>
 <li>확장 시 광고나 구독 모델을 검토할 수 있으나, 이 경우 TMDB의 별도 승인이 필요하다.</li>
 </ul>
 <h2>8. 기술 스택 및 활용 API</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>구분</th>
@@ -172,19 +243,23 @@ GitHub: <a href="https://github.com/gungallagehr/movie-log">https://github.com/g
 </tr>
 <tr>
 <td>외부 API</td>
-<td>TMDB API (영화 검색, 상세 정보, 출연진), API 키 필요, 무료</td>
+<td>TMDB API (검색, 상세와 출연진, 장르 기반 추천), 키 필요, 무료</td>
 </tr>
 <tr>
 <td>배포</td>
-<td>GitHub 저장소 연동 Vercel 자동 배포 (환경변수 VITE_TMDB_KEY)</td>
+<td>GitHub 연동 Vercel 자동 배포, 환경변수 VITE_TMDB_KEY</td>
 </tr>
 <tr>
 <td>기획서 배포</td>
 <td>Netlify</td>
 </tr>
-</tbody></table>
+<tr>
+<td>개발 방식</td>
+<td>VS Code와 AI 코딩 도우미를 활용한 프롬프트 기반 개발</td>
+</tr>
+</tbody></table></div>
 <h2>9. 개발 일정 (10주차부터 15주차)</h2>
-<table>
+<div class="table-wrap"><table>
 <thead>
 <tr>
 <th>주차</th>
@@ -193,7 +268,7 @@ GitHub: <a href="https://github.com/gungallagehr/movie-log">https://github.com/g
 </thead>
 <tbody><tr>
 <td>10주차</td>
-<td>프로젝트 생성, 기록 입력과 목록, 별점, TMDB 포스터 검색 연동</td>
+<td>프로젝트 생성, 기록 입력과 목록, 별점, TMDB 포스터 검색</td>
 </tr>
 <tr>
 <td>11주차</td>
@@ -205,7 +280,7 @@ GitHub: <a href="https://github.com/gungallagehr/movie-log">https://github.com/g
 </tr>
 <tr>
 <td>13주차</td>
-<td>상세 팝업, 정렬·검색·필터, TOP 3, UI 다듬기</td>
+<td>상세 팝업, 검색과 정렬, TOP 3, 취향 분석, UI 다듬기</td>
 </tr>
 <tr>
 <td>14주차</td>
@@ -215,15 +290,39 @@ GitHub: <a href="https://github.com/gungallagehr/movie-log">https://github.com/g
 <td>15주차</td>
 <td>최종 발표 (배포 URL 데모)</td>
 </tr>
-</tbody></table>
+</tbody></table></div>
 <h2>10. 기대 효과 및 성공 지표</h2>
 <ul>
 <li>기록 한 건을 1분 이내에 작성할 수 있다.</li>
 <li>새로고침해도 모든 기록이 유지된다.</li>
-<li>배포 URL에서 포스터 검색과 상세 팝업이 오류 없이 동작한다.</li>
+<li>배포 URL에서 포스터 검색, 상세 팝업, 취향 분석이 오류 없이 동작한다.</li>
+<li>친구 2명 이상이 설명 없이 첫 기록을 남길 수 있다.</li>
 </ul>
+<h2>11. 위험 요소와 대응</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>위험</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>브라우저 저장 데이터가 지워지거나 기기 간 공유가 안 됨</td>
+<td>안내 문구 표시, 향후 내보내기 기능 검토</td>
+</tr>
+<tr>
+<td>TMDB 호출 한도 초과(429)</td>
+<td>상세 정보 캐시, 동시 요청 수 제한</td>
+</tr>
+<tr>
+<td>API 키가 브라우저에서 보임</td>
+<td>무료 학습용 키만 사용, 키는 GitHub에 올리지 않음</td>
+</tr>
+<tr>
+<td>기록 데이터가 적어 통계가 부정확함</td>
+<td>3편 미만일 때 안내 문구 표시</td>
+</tr>
+</tbody></table></div>
 <h2>부록. TMDB 출처</h2>
 <p>This product uses the TMDB API but is not endorsed or certified by TMDB.</p>
-
-</body>
-</html>
+</article><div class="pager"><a href="index.html"><small>← 홈</small>프로젝트 문서</a><a class="next" href="requirements.html"><small>다음 →</small>요구사항 정의서</a></div></main><footer><div class="wrap">나의 영화 기록 · 비즈니스 프로그래밍 개인 Term Project · 김건희 / 20261336<div class="tmdb">This product uses the TMDB API but is not endorsed or certified by TMDB.</div></div></footer></body></html>
